@@ -4,7 +4,9 @@ Find internships anywhere in the world, matched to your resume and availability.
 
 > Portfolio project by Shriyank Reddy Singireddy (Computer Science, Arizona State University).
 
-**Live site:** _add the GitHub Pages URL here once Pages is enabled_ (`https://<user>.github.io/Scoutly/`)
+**Try it locally:** [run with sample data](#run-locally) · [screenshots](#screenshots) · [architecture](docs/ARCHITECTURE.md) · [project status](STATUS.md)
+
+**Engineering evidence:** React + TypeScript, browser-local PDF/DOCX parsing, six-factor explainable matching, and an API-ingestion pipeline. The latest documented local checks report 85 passing tests, clean lint/typecheck/build, and a passing Playwright smoke flow. Deployment and live listings are not yet verified.
 
 > **Data status:** until the first scheduled data refresh succeeds on GitHub, the site shows clearly labelled **sample data** (fictional companies). Every number the site shows (counts, "Updated …") comes from real pipeline output in `meta.json`; none are quoted in this README.
 
@@ -68,7 +70,7 @@ Listings come from the public job-board APIs that companies publish for their ow
 
 ```bash
 npm ci
-npm run fetch-jobs -- --fixtures   # offline: build sample data from recorded-shape fixtures
+npm run fetch-jobs -- --fixtures   # offline: build sample data from hand-written API-shape fixtures
 npm run dev                        # http://localhost:5173
 ```
 
