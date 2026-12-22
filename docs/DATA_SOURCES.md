@@ -28,4 +28,4 @@ These endpoints are documented by each vendor so a company's own listings can be
 
 ## Current status of the data
 
-The build environment could not reach the job APIs (see `docs/DECISIONS.md`). Until the first scheduled run succeeds on GitHub, the site ships **fictional sample listings** and says so in a banner.
+The live site has shown real listings since the first successful scheduled run. A fresh clone contains **fictional sample listings** and says so in a banner. Boards that stop responding are skipped and listed in `meta.json` under `boardsFailed`; run `npm run verify-slugs` and remove them from `data/companies.json`.

@@ -1,7 +1,7 @@
-// Smoke test of the main flow. Needs the site served: `npm run build && npm run preview -- --port 4173`
-// then `npm run e2e`. Uses the Playwright that is installed in the environment (not a project dependency).
-import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright'); // CommonJS require so NODE_PATH works
+// Smoke test of the main flow on the sample data. Needs the site served:
+// `npm run fetch-jobs -- --fixtures && npm run build && npm run preview -- --port 4173`, then `npm run e2e`.
+// PW_CHANNEL=msedge (or chrome) uses an installed browser instead of `npx playwright install chromium`.
+import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
 const URL = process.env.SCOUTLY_URL ?? 'http://localhost:4173/';
@@ -12,7 +12,7 @@ Arizona State University
 B.S. Computer Science, Expected May 2027
 SKILLS: Python, PyTorch, Machine Learning, React, SQL, Git`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await page.goto(URL);
 await page.getByText('Sample data.').waitFor(); // honest labelling while data is sample
