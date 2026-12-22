@@ -2,8 +2,9 @@
 
 One line per decision: what, and why. Newest last.
 
-- **Network blocked for job APIs in the build environment** (HTTP 403 from the sandbox proxy). Fixtures in `tests/fixtures/` are therefore hand-written to match the documented Greenhouse / Lever / Ashby response shapes, NOT recorded from live APIs. Their companies are fictional and suffixed "(sample)". The deployed site is labelled "Sample data" until a live run succeeds.
-- **`data/companies.json` has 200 seed boards, none verified from here** (could not fetch). Unverified slugs fail with a 404 at run time, are skipped, and are listed in `meta.json` → `boardsFailed`. Run `npm run verify-slugs` (writes `data/slug-report.json`) from a networked machine or the refresh workflow, then prune. Over 150 on purpose, because some will be dropped.
+- **Network blocked for job APIs in the build environment** (HTTP 403 from the sandbox proxy). Fixtures in `tests/fixtures/` are therefore hand-written to match the documented Greenhouse / Lever / Ashby response shapes, NOT recorded from live APIs. Their companies are fictional and suffixed "(sample)". The site is labelled "Sample data" whenever it shows them.
+- **`data/companies.json` started as 200 unverified seed boards.** On 2026-12-21 a live run found that 99 returned 404, so they were removed. The remaining 101 responded. Boards that fail later are skipped and listed in `meta.json` → `boardsFailed`.
+- **Ambiguous skill names have their own rules** (`STRICT` in `src/shared/skills.ts`). A plain dictionary reported the season as Spring, "networking opportunities" as Networking and Databricks' Unity Catalog as game development.
 - **Pipeline falls back to sample fixtures** when no board at all is reachable (local dev), but the daily workflow passes `--no-fallback` so a bad day never replaces real data with samples.
 - **Vite + React + TypeScript, Tailwind CSS v4** (`@tailwindcss/vite`, tokens in `@theme` in `src/index.css`): least config, one place for the palette.
 - **react-router-dom with HashRouter**: GitHub Pages cannot rewrite unknown paths to `index.html`, so hash URLs keep deep links and URL-synced filters working.

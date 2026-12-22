@@ -2,17 +2,24 @@
 
 Find internships anywhere in the world, matched to your resume and availability. Ranked listings from public job-board APIs, availability and city filters, a map, and an application tracker. **Your resume never leaves your browser.**
 
-> Portfolio project by Shriyank Reddy Singireddy (Computer Science, Arizona State University).
+**[Open the live site](https://shriyank-reddy.github.io/Scoutly/)** · [screenshots](#screenshots) · [how matching works](#how-matching-works-plain-words) · [architecture](docs/ARCHITECTURE.md) · [run locally](#run-locally)
 
-**Try it locally:** [run with sample data](#run-locally) · [screenshots](#screenshots) · [architecture](docs/ARCHITECTURE.md) · [project status](STATUS.md)
+![Ranked search: each listing shows its score and the reasons for it](docs/screenshots/desktop-search.png)
 
-**Engineering evidence:** React + TypeScript, browser-local PDF/DOCX parsing, six-factor explainable matching, and an API-ingestion pipeline. The latest documented local checks report 85 passing tests, clean lint/typecheck/build, and a passing Playwright smoke flow. Deployment and live listings are not yet verified.
+**What to look at**
 
-> **Data status:** until the first scheduled data refresh succeeds on GitHub, the site shows clearly labelled **sample data** (fictional companies). Every number the site shows (counts, "Updated …") comes from real pipeline output in `meta.json`; none are quoted in this README.
+- **Live data pipeline.** A scheduled GitHub Actions job reads 101 public company job boards every day, keeps the internships, normalises them and redeploys the site. If no board can be reached, the last good version stays online.
+- **Explainable ranking.** Six weighted sub-scores, all computed in the browser. Every result says why it matched.
+- **Private by design.** PDF and DOCX resumes are parsed in the browser. There is no backend to send them to.
+- **A bug that only real data showed.** The skill matcher passed its tests on hand-written samples, then tagged 64 of 374 live postings with the Java framework Spring because they said "Spring 2027". Ambiguous words now have their own rules and [regression tests](tests/extract.test.ts) based on wording from live postings.
+
+To try it without your own resume, choose **Paste text instead** and enter something like `Skills: Python, React, SQL, Docker`.
+
+> Portfolio project by Shriyank Reddy Singireddy (Computer Science, Arizona State University). Built with AI assistance (Claude Code).
 
 ## Screenshots
 
-Captured from the sample data (fictional listings). Full set in [`docs/screenshots/`](docs/screenshots/), desktop at 1440 px and phone at 390 px, both 2x.
+Captured from sample data with fictional companies; the live site shows real listings. Full set in [`docs/screenshots/`](docs/screenshots/), desktop at 1440 px and phone at 390 px, both 2x.
 
 | Screen                            | Desktop                                        | Phone                                        |
 | --------------------------------- | ---------------------------------------------- | -------------------------------------------- |
@@ -24,7 +31,7 @@ Captured from the sample data (fictional listings). Full set in [`docs/screensho
 | City view                         | ![](docs/screenshots/desktop-city.png)         | ![](docs/screenshots/phone-city.png)         |
 | Preferences                       | ![](docs/screenshots/desktop-preferences.png)  | ![](docs/screenshots/phone-preferences.png)  |
 
-Map tiles are blank in these captures because the capture environment had no access to OpenStreetMap; pins and the radius circle are real. Retake the city view on the live site.
+Map tiles are blank in these captures because they were taken offline. They load on the live site.
 
 ## Features
 
@@ -77,15 +84,23 @@ npm run dev                        # http://localhost:5173
 ```bash
 npm run fetch-jobs   # live fetch of the boards in data/companies.json (falls back to sample data if offline)
 npm test             # Vitest
-npm run lint && npm run typecheck && npm run build
-npm run e2e          # Playwright smoke test (needs `npm run preview -- --port 4173` running)
+npm run lint && npm run build   # build includes the type check
 ```
 
-Deploy: enable Pages (Settings → Pages → Source: GitHub Actions), then run the **Refresh data** workflow once. See [STATUS.md](STATUS.md).
+Browser smoke test (resume → ranked results → tracker → delete data), on the sample data:
+
+```bash
+npx playwright install chromium     # or set PW_CHANNEL=msedge / chrome to use an installed browser
+npm run preview -- --port 4173      # in a second terminal, after npm run build
+npm run e2e
+```
+
+Deployment: every push to `main` and a daily schedule run the tests, fetch listings and publish to GitHub Pages ([`deploy.yml`](.github/workflows/deploy.yml), [`refresh-data.yml`](.github/workflows/refresh-data.yml)).
 
 ## Limitations
 
-- Coverage is limited to companies that publish boards on Greenhouse, Lever or Ashby, and to the curated list in `data/companies.json`. Many companies and regions are missing, and the seed slugs still need verification.
+- Coverage is limited to companies that publish boards on Greenhouse, Lever or Ashby, and to the curated list in `data/companies.json`. Many companies and regions are missing (India especially: 3 of the 323 listings on 2026-12-21).
+- Skill detection is a dictionary with rules for ambiguous words. It does not understand context, so company boilerplate can still add a skill the role does not need.
 - Dates and pay are shown only when postings state them; most postings do not.
 - Location parsing is heuristic and only geocodes cities in the bundled list (≈3.8k cities); small towns have no map pin.
 - Work-authorization flags are text matches, not legal advice. Always read the posting and ask the employer.

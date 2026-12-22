@@ -16,16 +16,15 @@ Map of the repo for restarts. Read this and `docs/DECISIONS.md` first.
 
 ## Quality checks (last run)
 
-- `npm test`: 74 tests pass. `npm run lint`, `npm run typecheck`, `npm run build`: clean.
+- Round 1: `npm test` had 74 passing tests. `npm run lint`, `npm run typecheck`, `npm run build`: clean.
 - Playwright smoke test (`npm run e2e`): upload/paste resume → ranked results → drawer → save → tracker → delete all data: passes.
 - Lighthouse (round 1, Start page; headless Chromium, default mobile emulation, built site on a local preview server, Search page): **Performance 94, Accessibility 100, Best Practices 100** (FCP 2.1 s, LCP 2.3 s, TBT 100 ms). Re-run on the deployed site; real numbers will differ.
 
-## What does NOT work yet / honest caveats
+## Live status (checked 2026-12-21)
 
-- **No live data has ever been fetched.** The build environment's network returned HTTP 403 for the job APIs. All fixtures are hand-written to match the documented API shapes (not recorded), with fictional "(sample)" companies. `public/data/` therefore contains sample output and the site shows a "Sample data" banner (`meta.isSample`).
-- **`data/companies.json` (200 boards) is unverified.** Slugs were written from memory; expect many 404s on the first live run. They are skipped and listed in `meta.json → boardsFailed`. Run `npm run verify-slugs` (writes `data/slug-report.json`) and prune.
-- No README statistics are quoted: there is no real pipeline output yet.
-- Map tiles could not be loaded in the sandbox, so the map was only verified for markers/radius, not tile rendering.
+- The site is live at https://shriyank-reddy.github.io/Scoutly/ with real listings: 323 internships from 101 boards, refreshed daily. `meta.json` has `isSample: false`.
+- The original seed list had 200 boards written from memory. 99 returned 404 on a live run and were removed; the other 101 responded.
+- Fixtures in `tests/fixtures/` are hand-written to match the documented API shapes (not recorded), with fictional "(sample)" companies. A fresh clone shows them, with a "Sample data" banner.
 - Tracker moves stages via a dropdown (no drag-and-drop).
 
 ## Cuts from the "cut if running long" list
@@ -48,13 +47,6 @@ npm run dev | npm test | npm run lint | npm run typecheck | npm run build
 npm run preview -- --port 4173 & npm run e2e
 ```
 
-## Remaining manual steps
-
-1. Push to GitHub (repo stays private/public as you choose; do not change visibility via automation).
-2. Settings → Pages → Source: **GitHub Actions**.
-3. Run **Actions → Refresh data → Run workflow** once. If it fails with "No board could be fetched", check the log; if boards 404, prune `data/companies.json` using `data/slug-report.json` from `npm run verify-slugs`.
-4. Once a live run succeeds, the banner disappears automatically. Add the live URL and screenshots to the README.
-
 ## Round 2 (priority list)
 
 - [x] 1. Resume first: home page (`/`) is a large drop zone (PDF/DOCX, or "Paste text instead"), parse progress, editable summary (name, school, degree, grad year, skills, links), privacy line directly under it. Search moved to `/search`.
@@ -64,6 +56,5 @@ npm run preview -- --port 4173 & npm run e2e
 
 ## Round 2 checks
 
-- 85 tests pass; lint, typecheck, build clean; Playwright smoke test passes (home → paste resume → preferences → location search + map toggle → rank → save → tracker → delete all).
+- 85 tests passed at the end of round 2; lint, typecheck, build clean; Playwright smoke test passes (home → paste resume → preferences → location search + map toggle → rank → save → tracker → delete all).
 - Lighthouse on `/#/search` (local preview, mobile emulation): Performance 83, Accessibility 100, Best Practices 100 (FCP 2.4 s, LCP 3.2 s, TBT 300 ms, CLS 0.048). Lower than round 1 because that run measured the lighter Start page and this one loads the Search page's chunks. Not tuned yet.
-- Still no live data (job APIs unreachable from the build sandbox); site shows the Sample data banner. Map tiles could not load in the sandbox, so the screenshots show no basemap.

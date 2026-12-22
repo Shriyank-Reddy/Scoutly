@@ -158,6 +158,41 @@ describe('work-authorization flags (text matches only)', () => {
 });
 
 describe('skills', () => {
+  // Wording patterns taken from live postings, where the dictionary used to report these as skills.
+  it.each([
+    ['Spring', 'Graduating in December 2027 or Spring 2028'],
+    ['Spring', 'Graduation date in Fall 2027, Spring 2028, Summer 2028'],
+    ['Spring', 'Manufacturing Engineering Intern Spring 2027'],
+    ['Spring', 'Terms offered: Fall, Spring, Summer'],
+    ['Spring', 'This role is based in Silver Spring, Maryland'],
+    ['Networking', 'Fun intern events and networking opportunities'],
+    ['Networking', 'Social and networking events with company leaders'],
+    ['Spark', 'We spark innovation and strengthen communities'],
+    ['Game Development', 'Delta Lake, Lakehouse, and Unity Catalog'],
+    ['Node.js', 'Distributed training on multi-node GPU clusters'],
+    ['REST APIs', 'Work with the rest of the design team'],
+    ['Express', 'An ability to express ideas through prototyping'],
+    ['Marketing', 'We care about your long-term growth'],
+  ])('does not report %s for "%s"', (skill, text) => {
+    expect(extractSkills(text)).not.toContain(skill);
+  });
+  it.each([
+    ['Spring', 'Java and Spring Boot services'],
+    ['Spring', 'Skills: Java, Spring, Hibernate'],
+    ['Networking', 'Experience in distributed systems, networking, or cloud computing'],
+    ['Networking', 'Knowledge of TCP/IP and DNS'],
+    ['Spark', 'Big data tools (e.g. Hadoop/Spark)'],
+    ['Spark', 'pyspark jobs'],
+    ['Game Development', 'Prototype gameplay in Unity or Unreal'],
+    ['Node.js', 'Backend: Node, Express, PostgreSQL'],
+    ['Node.js', 'services in node.js'],
+    ['REST APIs', 'Design REST and GraphQL endpoints'],
+    ['REST APIs', 'build rest apis in Flask'],
+    ['Express', 'Backend: Node, Express, PostgreSQL'],
+    ['Marketing', 'SEO and content marketing'],
+  ])('still reports %s for "%s"', (skill, text) => {
+    expect(extractSkills(text)).toContain(skill);
+  });
   it('maps aliases to canonical names', () => {
     const s = extractSkills('Experience with JS, k8s, Postgres and Node.js; some C++ and C#.');
     expect(s).toEqual(

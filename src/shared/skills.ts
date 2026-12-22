@@ -92,7 +92,7 @@ Finance|finance|financial modeling|fintech
 ~Figma|figma
 UI/UX Design|ux|ui/ux|user experience|ui design|product design
 Product Management|product management|product manager|roadmap
-Marketing|marketing|seo|content marketing|growth
+Marketing|marketing|seo|content marketing|growth marketing
 Research|research|academic research|publications
 Technical Writing|technical writing|documentation
 ~Communication|communication|presentation skills
@@ -130,24 +130,47 @@ export const SKILLS: Skill[] = TABLE.trim()
 
 export const SKILL_WEIGHT = new Map(SKILLS.map((s) => [s.name, s.weight]));
 
-// Single letters are far too ambiguous; match them case-sensitively with a language cue only.
-const AMBIGUOUS = new Set(['C', 'R', 'Go']);
+// Dates, terms and the city of Silver Spring.
+const NOT_THE_FRAMEWORK =
+  /\b(?:summer|fall|autumn|winter|semester|quarter|term|break|graduat\w*|co-?op|intern\w*|silver)\b|\d/i;
+
+/** "Spring" is usually the season in a posting. Count it only with a framework cue or in a list of technologies. */
+function mentionsSpringFramework(text: string): boolean {
+  if (/\bSpring\s?(?:Boot|Framework|MVC|Cloud|WebFlux|Data JPA|Security)\b/i.test(text))
+    return true;
+  for (const m of text.matchAll(/\bSpring\b/g)) {
+    const before = text.slice(Math.max(0, m.index - 14), m.index);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 14);
+    if (NOT_THE_FRAMEWORK.test(before) || NOT_THE_FRAMEWORK.test(after)) continue;
+    if (/[,/|•]\s*$/.test(before) || /^\s*[,/|•]/.test(after)) return true;
+  }
+  return false;
+}
+
+// Names that are also everyday words (or single letters). A dictionary match is not enough evidence, so each has
+// its own rule. The failures these prevent were all seen in live postings: "graduating Spring 2028",
+// "networking opportunities", "spark innovation", "Unity Catalog", "multi-node", "the rest of the team".
+const STRICT = new Map<string, (text: string) => boolean>(
+  Object.entries({
+    C: /\bC(?:\/C\+\+|\s+(?:programming|language))|\bANSI C\b/,
+    R: /\bR\s+(?:programming|language)\b|\bRStudio\b/,
+    Go: /\bGolang\b|\bGo\s+(?:programming|language)\b|\b(?:in|with|using) Go\b/,
+    Express: /\bExpress\.?js\b|\bNode(?:\.?js)?\s*(?:[,/&+]|and)\s*Express\b/i,
+    'REST APIs': /\bRESTful\b|\brest apis?\b|\bREST\b(?! OF\b)/,
+    Spark: /\bSpark\b|\bpyspark\b|\bPySpark\b/,
+    'Node.js': /(?<![\w-])(?:[Nn]ode\.?js|Node\.?JS|NODE\.?JS|Node(?=\s*(?:[,/&+|•]|$)))/m,
+    Networking:
+      /\b(?:tcp\/ip|dns|computer networking)\b|(?<!\b(?:social|professional|social and|professional and) )\bnetworking\b(?!\s+(?:opportunit|event|session|lunch|with|across|skills|social|and (?:social|professional|mentor|develop|community)))/i,
+    'Game Development': /\bgame development\b|\bUnity\b(?! Catalog)|\bUnreal\b/i,
+  }).map(([name, re]) => [name, (text: string) => re.test(text)] as const),
+);
+STRICT.set('Spring', mentionsSpringFramework);
 
 /** Find canonical skills mentioned in free text. */
 export function extractSkills(text: string): string[] {
-  const found: string[] = [];
-  for (const s of SKILLS) {
-    if (AMBIGUOUS.has(s.name)) {
-      const strict =
-        s.name === 'C'
-          ? /\bC(?:\/C\+\+|\s+(?:programming|language))|\bANSI C\b/
-          : s.name === 'R'
-            ? /\bR\s+(?:programming|language)\b|\bRStudio\b/
-            : /\bGolang\b|\bGo\s+(?:programming|language)\b|\b(?:in|with|using) Go\b/;
-      if (strict.test(text)) found.push(s.name);
-    } else if (s.re.test(text)) found.push(s.name);
-  }
-  return found;
+  return SKILLS.filter((s) => (STRICT.get(s.name) ?? ((t: string) => s.re.test(t)))(text)).map(
+    (s) => s.name,
+  );
 }
 
 export const ALL_SKILL_NAMES = SKILLS.map((s) => s.name);
